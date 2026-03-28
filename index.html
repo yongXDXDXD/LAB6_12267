@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>กินดี — ค้นพบอาหารที่ใช่สำหรับคุณ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@400;700;900&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── RESET & VARIABLES ─────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream:   #fdf6ec;
+      --warm:    #f5e6c8;
+      --amber:   #e8a230;
+      --rust:    #c94f2a;
+      --deep:    #1a120b;
+      --mid:     #4a2f1a;
+      --soft:    #7a5c3a;
+      --white:   #ffffff;
+      --card-bg: #fffaf4;
+
+      /* dark mode */
+      --dm-bg:   #0f0a05;
+      --dm-card: #1e1208;
+      --dm-text: #f0e4d0;
+    }
+
+    /* ─── DARK MODE ──────────────────────────────────────── */
+    body.dark {
+      background: var(--dm-bg);
+      color: var(--dm-text);
+    }
+    body.dark nav          { background: rgba(15,10,5,.95); border-bottom-color: #3a2010; }
+    body.dark .card        { background: var(--dm-card); border-color: #2a1a0a; }
+    body.dark .gallery-item{ background: #1a0f05; }
+    body.dark footer        { background: #0a0602; }
+    body.dark .search-bar  { background: var(--dm-card); border-color: #3a2010; color: var(--dm-text); }
+    body.dark section       { background: var(--dm-bg); }
+    body.dark .heading-section { background: var(--dm-bg); }
+    body.dark .cards-section { background: #120c06; }
+    body.dark .contact-section{ background: var(--dm-bg); }
+    body.dark input, body.dark textarea, body.dark select {
+      background: #1e1208; border-color: #3a2010; color: var(--dm-text);
+    }
+
+    /* ─── BASE ───────────────────────────────────────────── */
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      background: var(--cream);
+      color: var(--deep);
+      transition: background .3s, color .3s;
+      overflow-x: hidden;
+    }
+
+    /* ─── NAV ────────────────────────────────────────────── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 5%;
+      height: 64px;
+      background: rgba(253,246,236,.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--warm);
+      transition: background .3s, border-color .3s;
+    }
+
+    .nav-logo {
+      font-family: 'Noto Serif Thai', serif;
+      font-weight: 900;
+      font-size: 1.6rem;
+      color: var(--rust);
+      letter-spacing: -.02em;
+    }
+
+    .nav-logo span { color: var(--amber); }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--mid);
+      font-weight: 500;
+      font-size: .9rem;
+      letter-spacing: .02em;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--rust); }
+
+    .nav-right {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .dark-toggle {
+      background: none;
+      border: 2px solid var(--amber);
+      border-radius: 999px;
+      padding: .3rem .8rem;
+      cursor: pointer;
+      font-size: .85rem;
+      color: var(--mid);
+      transition: all .2s;
+    }
+    .dark-toggle:hover { background: var(--amber); color: var(--white); }
+    body.dark .dark-toggle { color: var(--dm-text); border-color: var(--amber); }
+
+    .hamburger { display: none; background: none; border: none; cursor: pointer; flex-direction: column; gap: 5px; }
+    .hamburger span { width: 24px; height: 2px; background: var(--mid); border-radius: 2px; display: block; transition: .3s; }
+
+    /* ─── HERO ───────────────────────────────────────────── */
+    .hero {
+      position: relative;
+      min-height: 92vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+      background: linear-gradient(135deg, #1a0800 0%, #3d1a00 40%, #6b2f00 100%);
+    }
+
+    /* animated texture */
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        radial-gradient(ellipse 60% 40% at 70% 30%, rgba(232,162,48,.18) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 60% at 20% 70%, rgba(201,79,42,.15) 0%, transparent 70%);
+      animation: heroGlow 8s ease-in-out infinite alternate;
+    }
+
+    @keyframes heroGlow {
+      0%   { opacity: .6; transform: scale(1); }
+      100% { opacity: 1;  transform: scale(1.05); }
+    }
+
+    /* floating food emojis */
+    .floaters { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    .floater {
+      position: absolute;
+      font-size: clamp(1.5rem, 3vw, 2.5rem);
+      opacity: .18;
+      animation: float linear infinite;
+    }
+    .floater:nth-child(1)  { left: 5%;  animation-duration: 20s; animation-delay: 0s;   top: 10%; }
+    .floater:nth-child(2)  { left: 15%; animation-duration: 25s; animation-delay: 3s;   top: 60%; }
+    .floater:nth-child(3)  { left: 80%; animation-duration: 18s; animation-delay: 1s;   top: 20%; }
+    .floater:nth-child(4)  { left: 90%; animation-duration: 22s; animation-delay: 5s;   top: 70%; }
+    .floater:nth-child(5)  { left: 50%; animation-duration: 30s; animation-delay: 8s;   top: 80%; }
+    .floater:nth-child(6)  { left: 35%; animation-duration: 17s; animation-delay: 2s;   top: 5%;  }
+
+    @keyframes float {
+      0%   { transform: translateY(0) rotate(0deg);   opacity: .1; }
+      50%  { opacity: .25; }
+      100% { transform: translateY(-120vh) rotate(360deg); opacity: .1; }
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 800px;
+      padding: 2rem;
+      animation: heroIn .9s cubic-bezier(.22,1,.36,1) both;
+    }
+
+    @keyframes heroIn {
+      from { opacity: 0; transform: translateY(40px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-tag {
+      display: inline-block;
+      background: var(--amber);
+      color: var(--deep);
+      font-weight: 600;
+      font-size: .8rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: .35rem 1rem;
+      border-radius: 999px;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero h1 {
+      font-family: 'Noto Serif Thai', serif;
+      font-size: clamp(2.4rem, 7vw, 5rem);
+      font-weight: 900;
+      color: var(--white);
+      line-height: 1.1;
+      margin-bottom: 1.2rem;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      color: var(--amber);
+    }
+
+    .hero p {
+      font-size: clamp(.95rem, 2vw, 1.2rem);
+      color: rgba(255,255,255,.7);
+      margin-bottom: 2.4rem;
+      line-height: 1.8;
+    }
+
+    .hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+    .btn-primary {
+      background: var(--amber);
+      color: var(--deep);
+      border: none;
+      padding: .9rem 2.2rem;
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      font-weight: 600;
+      font-size: 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(232,162,48,.5); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--white);
+      border: 2px solid rgba(255,255,255,.4);
+      padding: .9rem 2.2rem;
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      font-weight: 500;
+      font-size: 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: border-color .2s, background .2s;
+    }
+    .btn-outline:hover { border-color: var(--amber); background: rgba(232,162,48,.12); }
+
+    /* ─── HEADING SECTION ────────────────────────────────── */
+    .heading-section {
+      padding: 6rem 5%;
+      text-align: center;
+      background: var(--cream);
+      transition: background .3s;
+    }
+
+    .section-label {
+      font-size: .8rem;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--rust);
+      margin-bottom: .8rem;
+    }
+
+    .heading-section h2 {
+      font-family: 'Noto Serif Thai', serif;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 900;
+      color: var(--deep);
+      margin-bottom: 1.2rem;
+      line-height: 1.2;
+    }
+    body.dark .heading-section h2 { color: var(--dm-text); }
+
+    .heading-section p {
+      max-width: 640px;
+      margin: 0 auto 1.5rem;
+      line-height: 1.9;
+      color: var(--soft);
+      font-size: 1.05rem;
+    }
+    body.dark .heading-section p { color: #a07858; }
+
+    /* search bar */
+    .search-wrap {
+      display: flex;
+      max-width: 520px;
+      margin: 2rem auto 0;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 24px rgba(201,79,42,.12);
+    }
+
+    .search-bar {
+      flex: 1;
+      padding: .85rem 1.2rem;
+      border: 2px solid var(--warm);
+      border-right: none;
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      font-size: .95rem;
+      outline: none;
+      background: var(--white);
+      transition: border-color .2s, background .3s, color .3s;
+    }
+    .search-bar:focus { border-color: var(--amber); }
+
+    .search-btn {
+      background: var(--rust);
+      color: var(--white);
+      border: none;
+      padding: .85rem 1.4rem;
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: background .2s;
+    }
+    .search-btn:hover { background: var(--mid); }
+
+    /* search results */
+    #search-results {
+      max-width: 520px;
+      margin: .6rem auto 0;
+      text-align: left;
+      font-size: .9rem;
+      color: var(--soft);
+      min-height: 1.5rem;
+    }
+    body.dark #search-results { color: #a07858; }
+
+    /* ─── GALLERY ────────────────────────────────────────── */
+    .gallery-section {
+      padding: 4rem 5% 6rem;
+      background: var(--warm);
+      transition: background .3s;
+    }
+    body.dark .gallery-section { background: #120c06; }
+
+    .gallery-section .section-label { text-align: center; }
+    .gallery-section h2 {
+      font-family: 'Noto Serif Thai', serif;
+      font-size: clamp(1.6rem, 3.5vw, 2.5rem);
+      font-weight: 900;
+      text-align: center;
+      margin-bottom: 2.5rem;
+      color: var(--deep);
+    }
+    body.dark .gallery-section h2 { color: var(--dm-text); }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .gallery-item {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      aspect-ratio: 1 / 1;
+      cursor: pointer;
+      background: #e8d5b0;
+      transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s;
+    }
+
+    .gallery-item:hover {
+      transform: scale(1.04) translateY(-6px);
+      box-shadow: 0 20px 50px rgba(26,18,11,.25);
+    }
+
+    .gallery-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 5rem;
+      transition: transform .5s ease;
+    }
+    .gallery-item:hover .gallery-img { transform: scale(1.08); }
+
+    .gallery-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(26,18,11,.85) 0%, transparent 55%);
+      opacity: 0;
+      transition: opacity .35s;
+      display: flex;
+      align-items: flex-end;
+      padding: 1.2rem;
+    }
+    .gallery-item:hover .gallery-overlay { opacity: 1; }
+
+    .gallery-overlay span {
+      color: var(--white);
+      font-weight: 600;
+      font-size: .95rem;
+    }
+
+    /* emoji food placeholder */
+    .food-emoji {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4.5rem;
+      background: linear-gradient(135deg, var(--warm), #f0d9a0);
+      transition: transform .5s;
+    }
+    body.dark .food-emoji { background: linear-gradient(135deg, #2a1a0a, #1a0f05); }
+    .gallery-item:hover .food-emoji { transform: scale(1.1); }
+
+    /* ─── CARDS ──────────────────────────────────────────── */
+    .cards-section {
+      padding: 6rem 5%;
+      background: var(--cream);
+      transition: background .3s;
+    }
+
+    .cards-header { text-align: center; margin-bottom: 3rem; }
+    .cards-header h2 {
+      font-family: 'Noto Serif Thai', serif;
+      font-size: clamp(1.6rem, 3.5vw, 2.5rem);
+      font-weight: 900;
+      color: var(--deep);
+      margin-bottom: .8rem;
+    }
+    body.dark .cards-header h2 { color: var(--dm-text); }
+    .cards-header p { color: var(--soft); font-size: 1rem; }
+    body.dark .cards-header p { color: #a07858; }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--warm);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: transform .3s, box-shadow .3s, background .3s, border-color .3s;
+      cursor: pointer;
+    }
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 24px 60px rgba(201,79,42,.14);
+    }
+
+    .card-img {
+      width: 100%;
+      height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+      background: linear-gradient(135deg, var(--warm), #f0d9a0);
+      position: relative;
+      overflow: hidden;
+    }
+    body.dark .card-img { background: linear-gradient(135deg, #2a1a0a, #1a0f05); }
+
+    .card-badge {
+      position: absolute;
+      top: .8rem;
+      right: .8rem;
+      background: var(--rust);
+      color: var(--white);
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .05em;
+      padding: .25rem .65rem;
+      border-radius: 999px;
+    }
+
+    .card-body { padding: 1.4rem; }
+
+    .card-rating {
+      color: var(--amber);
+      font-size: .85rem;
+      margin-bottom: .5rem;
+      letter-spacing: .03em;
+    }
+
+    .card-body h3 {
+      font-family: 'Noto Serif Thai', serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--deep);
+      margin-bottom: .5rem;
+    }
+    body.dark .card-body h3 { color: var(--dm-text); }
+
+    .card-body p {
+      font-size: .88rem;
+      color: var(--soft);
+      line-height: 1.7;
+      margin-bottom: 1.1rem;
+    }
+    body.dark .card-body p { color: #a07858; }
+
+    .card-tags { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1.1rem; }
+    .tag {
+      background: var(--warm);
+      color: var(--mid);
+      font-size: .72rem;
+      font-weight: 600;
+      padding: .2rem .65rem;
+      border-radius: 999px;
+    }
+    body.dark .tag { background: #2a1a0a; color: #c89870; }
+
+    .card-btn {
+      display: block;
+      width: 100%;
+      padding: .7rem;
+      background: var(--rust);
+      color: var(--white);
+      border: none;
+      border-radius: 8px;
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      font-weight: 600;
+      font-size: .9rem;
+      cursor: pointer;
+      transition: background .2s, transform .2s;
+      text-align: center;
+    }
+    .card-btn:hover { background: var(--mid); transform: scale(1.02); }
+
+    /* ─── CONTACT FORM ───────────────────────────────────── */
+    .contact-section {
+      padding: 6rem 5%;
+      background: var(--warm);
+      transition: background .3s;
+    }
+    body.dark .contact-section { background: #0f0a05; }
+
+    .contact-inner {
+      max-width: 600px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .contact-inner h2 {
+      font-family: 'Noto Serif Thai', serif;
+      font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+      font-weight: 900;
+      color: var(--deep);
+      margin-bottom: .8rem;
+    }
+    body.dark .contact-inner h2 { color: var(--dm-text); }
+    .contact-inner p { color: var(--soft); margin-bottom: 2rem; }
+    body.dark .contact-inner p { color: #a07858; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; text-align: left; }
+
+    .form-group { display: flex; flex-direction: column; gap: .4rem; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    .form-group label { font-size: .85rem; font-weight: 600; color: var(--mid); }
+    body.dark .form-group label { color: #c89870; }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      padding: .75rem 1rem;
+      border: 1.5px solid var(--warm);
+      border-radius: 8px;
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      font-size: .9rem;
+      background: var(--white);
+      outline: none;
+      transition: border-color .2s, background .3s, color .3s;
+    }
+    body.dark .form-group input,
+    body.dark .form-group textarea,
+    body.dark .form-group select { border-color: #3a2010; }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus { border-color: var(--amber); }
+
+    .form-group textarea { resize: vertical; min-height: 120px; }
+
+    .form-submit {
+      grid-column: 1 / -1;
+      padding: .9rem;
+      background: var(--rust);
+      color: var(--white);
+      border: none;
+      border-radius: 8px;
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-top: .5rem;
+      transition: background .2s, transform .2s;
+    }
+    .form-submit:hover { background: var(--mid); transform: scale(1.02); }
+
+    /* ─── FOOTER ─────────────────────────────────────────── */
+    footer {
+      background: var(--deep);
+      color: rgba(255,255,255,.55);
+      padding: 3rem 5% 1.5rem;
+      transition: background .3s;
+    }
+
+    .footer-inner {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 2.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .footer-brand h3 {
+      font-family: 'Noto Serif Thai', serif;
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: var(--white);
+      margin-bottom: .6rem;
+    }
+
+    .footer-brand h3 span { color: var(--amber); }
+    .footer-brand p { font-size: .88rem; line-height: 1.8; }
+
+    .footer-col h4 {
+      font-size: .9rem;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 1rem;
+      letter-spacing: .05em;
+    }
+
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: .55rem; }
+    .footer-col ul a {
+      text-decoration: none;
+      color: rgba(255,255,255,.55);
+      font-size: .88rem;
+      transition: color .2s;
+    }
+    .footer-col ul a:hover { color: var(--amber); }
+
+    .social-row { display: flex; gap: .8rem; margin-top: 1rem; }
+    .social-btn {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.12);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background .2s;
+    }
+    .social-btn:hover { background: var(--amber); }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,.08);
+      padding-top: 1.5rem;
+      text-align: center;
+      font-size: .82rem;
+    }
+
+    /* ─── BACK TO TOP ────────────────────────────────────── */
+    #back-top {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      width: 48px; height: 48px;
+      background: var(--rust);
+      color: var(--white);
+      border: none;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity .3s, transform .3s, background .2s;
+      z-index: 99;
+      box-shadow: 0 6px 24px rgba(201,79,42,.4);
+    }
+    #back-top.visible { opacity: 1; transform: translateY(0); }
+    #back-top:hover { background: var(--mid); }
+
+    /* ─── MODAL ──────────────────────────────────────────── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(10,5,0,.7);
+      backdrop-filter: blur(6px);
+      z-index: 200;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity .3s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+    .modal-box {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 2.5rem;
+      max-width: 480px;
+      width: 90%;
+      transform: scale(.9);
+      transition: transform .3s cubic-bezier(.22,1,.36,1);
+      position: relative;
+    }
+    body.dark .modal-box { background: var(--dm-card); }
+    .modal-overlay.open .modal-box { transform: scale(1); }
+
+    .modal-close {
+      position: absolute; top: 1rem; right: 1rem;
+      background: none; border: none; font-size: 1.4rem; cursor: pointer;
+      color: var(--soft); transition: color .2s;
+    }
+    .modal-close:hover { color: var(--rust); }
+
+    .modal-emoji { font-size: 4rem; text-align: center; margin-bottom: 1rem; }
+    .modal-box h3 {
+      font-family: 'Noto Serif Thai', serif;
+      font-size: 1.5rem; font-weight: 900;
+      text-align: center; margin-bottom: .5rem;
+      color: var(--deep);
+    }
+    body.dark .modal-box h3 { color: var(--dm-text); }
+    .modal-box p { color: var(--soft); text-align: center; line-height: 1.8; font-size: .95rem; }
+    body.dark .modal-box p { color: #a07858; }
+
+    .modal-meta {
+      display: flex; justify-content: center; gap: 1.5rem; margin: 1.2rem 0;
+      font-size: .88rem; color: var(--soft);
+    }
+    body.dark .modal-meta { color: #a07858; }
+    .modal-meta span strong { color: var(--amber); }
+
+    /* ─── CSS ANIMATION (Keyframe) ───────────────────────── */
+    @keyframes shimmer {
+      0%   { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    .animated-badge {
+      display: inline-block;
+      background: linear-gradient(90deg, var(--amber), var(--rust), var(--amber));
+      background-size: 200%;
+      animation: shimmer 2.5s linear infinite;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 900;
+      font-family: 'Noto Serif Thai', serif;
+    }
+
+    /* pulse on featured card */
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(232,162,48,.4); }
+      50%       { box-shadow: 0 0 0 12px rgba(232,162,48,0); }
+    }
+    .card.featured { animation: pulseGlow 2.5s ease-in-out infinite; border-color: var(--amber); }
+
+    /* ─── RESPONSIVE ─────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .footer-inner { grid-template-columns: 1fr 1fr; }
+      .footer-brand { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .nav-links.open {
+        display: flex; flex-direction: column;
+        position: absolute; top: 64px; left: 0; right: 0;
+        background: var(--cream); padding: 1rem 5%;
+        border-bottom: 1px solid var(--warm);
+        z-index: 99;
+      }
+      body.dark .nav-links.open { background: var(--dm-bg); }
+      .hamburger { display: flex; }
+      .gallery-grid { grid-template-columns: 1fr 1fr; }
+      .cards-grid { grid-template-columns: 1fr; }
+      .footer-inner { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-group.full { grid-column: 1; }
+      .form-submit { grid-column: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── NAV ────────────────────────────────────────────── -->
+  <nav id="navbar">
+    <div class="nav-logo">กิน<span>ดี</span></div>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="#hero">หน้าแรก</a></li>
+      <li><a href="#about">เกี่ยวกับ</a></li>
+      <li><a href="#gallery">แกลเลอรี</a></li>
+      <li><a href="#menu">เมนูแนะนำ</a></li>
+      <li><a href="#contact">ติดต่อ</a></li>
+    </ul>
+    <div class="nav-right">
+      <button class="dark-toggle" id="dark-toggle">🌙 Dark</button>
+      <button class="hamburger" id="hamburger" aria-label="เมนู">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ── HERO ───────────────────────────────────────────── -->
+  <section class="hero" id="hero">
+    <div class="floaters">
+      <span class="floater">🍜</span>
+      <span class="floater">🌶️</span>
+      <span class="floater">🍛</span>
+      <span class="floater">🥭</span>
+      <span class="floater">🍤</span>
+      <span class="floater">🥗</span>
+    </div>
+    <div class="hero-content">
+      <span class="hero-tag">✦ คัดสรรอาหารไทย &amp; นานาชาติ</span>
+      <h1>ค้นพบ<em>อาหาร</em><br/>ที่ใช่สำหรับคุณ</h1>
+      <p>รวมเมนูอาหารอร่อย รีวิวจริง แนะนำร้านเด็ด<br/>พร้อมสูตรทำเองสำหรับคนรักการกิน</p>
+      <div class="hero-btns">
+        <a href="#menu" class="btn-primary">ดูเมนูแนะนำ 🍽️</a>
+        <a href="#gallery" class="btn-outline">ชมแกลเลอรี</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── HEADING + SEARCH ───────────────────────────────── -->
+  <section class="heading-section" id="about">
+    <p class="section-label">✦ เกี่ยวกับเรา</p>
+    <h2>ทำไมต้อง <span class="animated-badge">กินดี?</span></h2>
+    <p>เราคือชุมชนคนรักอาหาร ที่เชื่อว่าการกินที่ดีคือจุดเริ่มต้นของชีวิตที่มีความสุข รวบรวมอาหารจากทุกมุมโลก พร้อมรีวิวโดยผู้รักการกินตัวจริง</p>
+    <p>ค้นหาเมนูที่คุณสนใจได้เลย ไม่ว่าจะเป็นอาหารไทย ญี่ปุ่น อิตาเลียน หรืออาหารฟิวชัน</p>
+    <div class="search-wrap">
+      <input class="search-bar" id="search-input" type="text" placeholder="ค้นหาเมนูอาหาร... เช่น ส้มตำ, ราเมน, พาสต้า" />
+      <button class="search-btn" onclick="doSearch()">🔍</button>
+    </div>
+    <div id="search-results"></div>
+  </section>
+
+  <!-- ── GALLERY ────────────────────────────────────────── -->
+  <section class="gallery-section" id="gallery">
+    <p class="section-label">✦ แกลเลอรีอาหาร</p>
+    <h2>ความอร่อยในทุกเฟรม</h2>
+    <div class="gallery-grid">
+      <div class="gallery-item" onclick="openModal('ต้มยำกุ้ง','🍲','ต้มยำกุ้ง','สุดยอดแห่งอาหารไทย รสชาติเปรี้ยว เผ็ด หอมสมุนไพร เป็นที่รู้จักไปทั่วโลก','4.9','ไทย','30 นาที')">
+        <div class="food-emoji">🍲</div>
+        <div class="gallery-overlay"><span>ต้มยำกุ้ง</span></div>
+      </div>
+      <div class="gallery-item" onclick="openModal('ราเมน','🍜','ราเมน','ก๋วยเตี๋ยวญี่ปุ่นสไตล์ต้นตำรับ น้ำซุปเข้มข้น หมูชาชู ไข่ออนเซ็น หอมกลิ่นเนื้อ','4.8','ญี่ปุ่น','45 นาที')">
+        <div class="food-emoji">🍜</div>
+        <div class="gallery-overlay"><span>ราเมน</span></div>
+      </div>
+      <div class="gallery-item" onclick="openModal('มาร์เกอริตา พิซซ่า','🍕','มาร์เกอริตา พิซซ่า','พิซซ่าอิตาเลียนคลาสสิก แป้งบาง มะเขือเทศสด มอสซาเรลล่า โหระพาสด','4.7','อิตาลี','25 นาที')">
+        <div class="food-emoji">🍕</div>
+        <div class="gallery-overlay"><span>พิซซ่ามาร์เกอริตา</span></div>
+      </div>
+      <div class="gallery-item" onclick="openModal('ส้มตำไทย','🥗','ส้มตำไทย','สลัดมะละกอดิบรสจัดจ้าน เปรี้ยว เผ็ด เค็ม หวาน อาหารไทยยอดนิยมทุกเพศวัย','4.8','ไทย','15 นาที')">
+        <div class="food-emoji">🥗</div>
+        <div class="gallery-overlay"><span>ส้มตำไทย</span></div>
+      </div>
+      <div class="gallery-item" onclick="openModal('ข้าวผัดกุ้ง','🍳','ข้าวผัดกุ้ง','ข้าวผัดกุ้งสไตล์ไทย หอมกลิ่นกุ้งสด ไข่ไก่ ต้นหอม มะนาวคั้น','4.6','ไทย','20 นาที')">
+        <div class="food-emoji">🍳</div>
+        <div class="gallery-overlay"><span>ข้าวผัดกุ้ง</span></div>
+      </div>
+      <div class="gallery-item" onclick="openModal('ทาโก้','🌮','ทาโก้','ทาโก้เม็กซิกันแท้ เนื้อวัวย่าง อโวคาโด ซัลซ่าสด มะนาว ในแป้งข้าวโพดนุ่ม','4.5','เม็กซิโก','20 นาที')">
+        <div class="food-emoji">🌮</div>
+        <div class="gallery-overlay"><span>ทาโก้</span></div>
+      </div>
+      <div class="gallery-item" onclick="openModal('สเต็กเนื้อ','🥩','สเต็กเนื้อ','สเต็กเนื้อออสเตรเลียย่างถ่านระดับ Medium-Rare เสิร์ฟพร้อมซอสมัสตาร์ดและผักสด','4.9','ตะวันตก','35 นาที')">
+        <div class="food-emoji">🥩</div>
+        <div class="gallery-overlay"><span>สเต็กเนื้อ</span></div>
+      </div>
+      <div class="gallery-item" onclick="openModal('ไอศกรีมมะม่วง','🥭','ไอศกรีมมะม่วง','ไอศกรีมมะม่วงน้ำดอกไม้สไตล์ไทย หวานหอม เนื้อเนียนนุ่ม เสิร์ฟกับข้าวเหนียวมูน','4.7','ไทย','10 นาที')">
+        <div class="food-emoji">🥭</div>
+        <div class="gallery-overlay"><span>ไอศกรีมมะม่วง</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CARDS ──────────────────────────────────────────── -->
+  <section class="cards-section" id="menu">
+    <div class="cards-header">
+      <p class="section-label">✦ เมนูแนะนำ</p>
+      <h2>อาหารที่คุณต้องลอง</h2>
+      <p>คัดสรรอย่างพิถีพิถัน โดยผู้เชี่ยวชาญด้านอาหาร</p>
+    </div>
+    <div class="cards-grid">
+
+      <div class="card featured" onclick="openModal('แกงเขียวหวานไก่','🍛','แกงเขียวหวานไก่','แกงเขียวหวานไก่ต้นตำรับ น้ำแกงกะทิสด สีเขียวสดใส หอมกลิ่นโหระพา มะเขือพวง เสิร์ฟคู่ข้าวสวยร้อน','4.9','ไทย','40 นาที')">
+        <div class="card-img">
+          🍛
+          <span class="card-badge">⭐ แนะนำ</span>
+        </div>
+        <div class="card-body">
+          <div class="card-rating">★★★★★ 4.9 (328 รีวิว)</div>
+          <h3>แกงเขียวหวานไก่</h3>
+          <p>แกงต้นตำรับหอมกะทิสด กลมกล่อม เผ็ดกำลังดี ทำจากพริกแกงสูตรโบราณ</p>
+          <div class="card-tags">
+            <span class="tag">🇹🇭 ไทย</span>
+            <span class="tag">🌶️ เผ็ดกลาง</span>
+            <span class="tag">⏱ 40 นาที</span>
+          </div>
+          <button class="card-btn">ดูสูตรเพิ่มเติม →</button>
+        </div>
+      </div>
+
+      <div class="card" onclick="openModal('ซูชิโอมากาเสะ','🍣','ซูชิโอมากาเสะ','ซูชิคัดพิเศษจากเชฟ 5 ชิ้น ปลาแซลมอน ทูน่า อีกิ เอบิ และฮามาจิ ข้าวซูชิหุงด้วยน้ำส้มสายชูข้าวญี่ปุ่นแท้','4.8','ญี่ปุ่น','20 นาที')">
+        <div class="card-img">🍣</div>
+        <div class="card-body">
+          <div class="card-rating">★★★★★ 4.8 (215 รีวิว)</div>
+          <h3>ซูชิโอมากาเสะ</h3>
+          <p>คัดสรร 5 ชิ้นพรีเมียม ปลาสดนำเข้าตรงจากญี่ปุ่น ฝีมือเชฟระดับมิชลิน</p>
+          <div class="card-tags">
+            <span class="tag">🇯🇵 ญี่ปุ่น</span>
+            <span class="tag">🐟 ซีฟู้ด</span>
+            <span class="tag">⏱ 20 นาที</span>
+          </div>
+          <button class="card-btn">ดูสูตรเพิ่มเติม →</button>
+        </div>
+      </div>
+
+      <div class="card" onclick="openModal('ปาสต้าคาร์บอนาร่า','🍝','ปาสต้าคาร์บอนาร่า','คาร์บอนาร่าต้นตำรับโรมัน ไม่ใช่ครีม แต่เป็นไข่แดงและชีส Pecorino Romano กับเนื้อ Guanciale หอมกรุ่น','4.7','อิตาลี','25 นาที')">
+        <div class="card-img">🍝</div>
+        <div class="card-body">
+          <div class="card-rating">★★★★☆ 4.7 (189 รีวิว)</div>
+          <h3>ปาสต้าคาร์บอนาร่า</h3>
+          <p>สูตรโรมันแท้ เนื้อเนียนนุ่ม ครีมมีเนเชอรัล ไม่มีครีมจากขวด รสชาติเข้มข้นกว่าที่คิด</p>
+          <div class="card-tags">
+            <span class="tag">🇮🇹 อิตาลี</span>
+            <span class="tag">🥚 มีไข่</span>
+            <span class="tag">⏱ 25 นาที</span>
+          </div>
+          <button class="card-btn">ดูสูตรเพิ่มเติม →</button>
+        </div>
+      </div>
+
+      <div class="card" onclick="openModal('ไก่ย่างเกาหลี','🍗','ไก่ย่างเกาหลี','ไก่ย่างสไตล์กาลบี หมักซอสโคชูจัง น้ำผึ้ง กระเทียม งา ย่างถ่านหอมกรุ่น เนื้อนุ่มฉ่ำ','4.6','เกาหลี','60 นาที')">
+        <div class="card-img">🍗</div>
+        <div class="card-body">
+          <div class="card-rating">★★★★☆ 4.6 (142 รีวิว)</div>
+          <h3>ไก่ย่างเกาหลี (Galbijjim)</h3>
+          <p>หมักซอสเกาหลีแท้ โคชูจังหวานเผ็ด ย่างถ่านหอม เนื้อนุ่มชุ่มฉ่ำไม่ต้องเคี้ยวนาน</p>
+          <div class="card-tags">
+            <span class="tag">🇰🇷 เกาหลี</span>
+            <span class="tag">🔥 ย่างถ่าน</span>
+            <span class="tag">⏱ 60 นาที</span>
+          </div>
+          <button class="card-btn">ดูสูตรเพิ่มเติม →</button>
+        </div>
+      </div>
+
+      <div class="card" onclick="openModal('พะแนงเนื้อ','🫕','พะแนงเนื้อ','แกงพะแนงเนื้อกะทิสดเข้มข้น รสหวานมัน หอมพริกแกงสูตรโบราณ ใบมะกรูดฉีก เสิร์ฟร้อนๆ','4.8','ไทย','50 นาที')">
+        <div class="card-img">🫕</div>
+        <div class="card-body">
+          <div class="card-rating">★★★★★ 4.8 (267 รีวิว)</div>
+          <h3>พะแนงเนื้อ</h3>
+          <p>แกงรสเข้มข้นที่สุด กะทิสดกลมกล่อม เนื้อวัวตุ๋นนุ่ม ใบมะกรูดหอม</p>
+          <div class="card-tags">
+            <span class="tag">🇹🇭 ไทย</span>
+            <span class="tag">🥥 กะทิ</span>
+            <span class="tag">⏱ 50 นาที</span>
+          </div>
+          <button class="card-btn">ดูสูตรเพิ่มเติม →</button>
+        </div>
+      </div>
+
+      <div class="card" onclick="openModal('เบอร์เกอร์ฉ่ำๆ','🍔','สเมชเบอร์เกอร์','สเมชเบอร์เกอร์สไตล์อเมริกัน เนื้อบดอบไอน้ำ ชีสอเมริกันละลาย ซอสพิเศษ หอมผัด ผักกาดหอม','4.5','อเมริกัน','20 นาที')">
+        <div class="card-img">🍔</div>
+        <div class="card-body">
+          <div class="card-rating">★★★★☆ 4.5 (198 รีวิว)</div>
+          <h3>สเมชเบอร์เกอร์</h3>
+          <p>เนื้อบดกดแบน กรอบนอกนุ่มใน ชีสละลาย ซอสซีเคร็ทสูตรพิเศษ</p>
+          <div class="card-tags">
+            <span class="tag">🇺🇸 อเมริกัน</span>
+            <span class="tag">🧀 ชีส</span>
+            <span class="tag">⏱ 20 นาที</span>
+          </div>
+          <button class="card-btn">ดูสูตรเพิ่มเติม →</button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── CONTACT FORM ───────────────────────────────────── -->
+  <section class="contact-section" id="contact">
+    <div class="contact-inner">
+      <p class="section-label">✦ ส่งรีวิว</p>
+      <h2>แนะนำเมนูให้เรารู้จัก 🍽️</h2>
+      <p>มีเมนูอร่อยที่อยากแชร์? บอกเราได้เลย!</p>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>ชื่อของคุณ</label>
+          <input type="text" placeholder="เช่น สมชาย ใจดี" />
+        </div>
+        <div class="form-group">
+          <label>อีเมล</label>
+          <input type="email" placeholder="email@example.com" />
+        </div>
+        <div class="form-group">
+          <label>ประเภทอาหาร</label>
+          <select>
+            <option>-- เลือกประเภท --</option>
+            <option>อาหารไทย</option>
+            <option>อาหารญี่ปุ่น</option>
+            <option>อาหารเกาหลี</option>
+            <option>อาหารตะวันตก</option>
+            <option>อาหารอื่นๆ</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>ชื่อเมนู</label>
+          <input type="text" placeholder="เช่น ผัดไทยกุ้งสด" />
+        </div>
+        <div class="form-group full">
+          <label>รีวิวและความคิดเห็น</label>
+          <textarea placeholder="บอกเล่าประสบการณ์การกินของคุณ..."></textarea>
+        </div>
+        <button class="form-submit" onclick="submitForm()">📨 ส่งรีวิว</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ─────────────────────────────────────────── -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <h3>กิน<span>ดี</span></h3>
+        <p>แพลตฟอร์มแนะนำอาหารที่คุณไว้ใจได้<br/>รวบรวมเมนูกว่า 1,000 รายการจากทั่วโลก</p>
+        <div class="social-row">
+          <a class="social-btn" href="#">📘</a>
+          <a class="social-btn" href="#">📸</a>
+          <a class="social-btn" href="#">🐦</a>
+          <a class="social-btn" href="#">▶️</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>เมนูหลัก</h4>
+        <ul>
+          <li><a href="#hero">หน้าแรก</a></li>
+          <li><a href="#about">เกี่ยวกับเรา</a></li>
+          <li><a href="#gallery">แกลเลอรี</a></li>
+          <li><a href="#menu">เมนูแนะนำ</a></li>
+          <li><a href="#contact">ติดต่อ</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>หมวดอาหาร</h4>
+        <ul>
+          <li><a href="#">อาหารไทย</a></li>
+          <li><a href="#">อาหารญี่ปุ่น</a></li>
+          <li><a href="#">อาหารเกาหลี</a></li>
+          <li><a href="#">อาหารอิตาลี</a></li>
+          <li><a href="#">อาหารฟิวชัน</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2025 กินดี — GinDee Food Guide. สงวนลิขสิทธิ์ทุกประการ</p>
+    </div>
+  </footer>
+
+  <!-- ── BACK TO TOP ─────────────────────────────────────── -->
+  <button id="back-top" aria-label="กลับด้านบน" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+  <!-- ── MODAL ──────────────────────────────────────────── -->
+  <div class="modal-overlay" id="modal-overlay" onclick="closeModalOutside(event)">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div class="modal-emoji" id="m-emoji">🍛</div>
+      <h3 id="m-name">ชื่ออาหาร</h3>
+      <div class="modal-meta">
+        <span>⭐ <strong id="m-rating">4.9</strong></span>
+        <span>🌍 <strong id="m-origin">ไทย</strong></span>
+        <span>⏱ <strong id="m-time">30 นาที</strong></span>
+      </div>
+      <p id="m-desc">คำอธิบาย</p>
+    </div>
+  </div>
+
+  <!-- ── JS ─────────────────────────────────────────────── -->
+  <script>
+    // --- dark mode ---
+    const darkBtn = document.getElementById('dark-toggle');
+    darkBtn.addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      darkBtn.textContent = document.body.classList.contains('dark') ? '☀️ Light' : '🌙 Dark';
+    });
+
+    // --- hamburger ---
+    const ham = document.getElementById('hamburger');
+    const navLinks = document.getElementById('nav-links');
+    ham.addEventListener('click', () => navLinks.classList.toggle('open'));
+
+    // --- back to top ---
+    const backTop = document.getElementById('back-top');
+    window.addEventListener('scroll', () => {
+      backTop.classList.toggle('visible', window.scrollY > 400);
+    });
+
+    // --- search filter (Plus One) ---
+    const menuData = [
+      { name:'แกงเขียวหวานไก่', type:'ไทย', emoji:'🍛' },
+      { name:'ต้มยำกุ้ง',        type:'ไทย', emoji:'🍲' },
+      { name:'ส้มตำไทย',         type:'ไทย', emoji:'🥗' },
+      { name:'ข้าวผัดกุ้ง',      type:'ไทย', emoji:'🍳' },
+      { name:'พะแนงเนื้อ',       type:'ไทย', emoji:'🫕' },
+      { name:'ราเมน',            type:'ญี่ปุ่น', emoji:'🍜' },
+      { name:'ซูชิโอมากาเสะ',   type:'ญี่ปุ่น', emoji:'🍣' },
+      { name:'ปาสต้าคาร์บอนาร่า',type:'อิตาลี', emoji:'🍝' },
+      { name:'พิซซ่ามาร์เกอริตา',type:'อิตาลี', emoji:'🍕' },
+      { name:'ทาโก้',            type:'เม็กซิโก', emoji:'🌮' },
+      { name:'สเต็กเนื้อ',       type:'ตะวันตก', emoji:'🥩' },
+      { name:'สเมชเบอร์เกอร์',  type:'อเมริกัน', emoji:'🍔' },
+      { name:'ไก่ย่างเกาหลี',   type:'เกาหลี', emoji:'🍗' },
+      { name:'ไอศกรีมมะม่วง',   type:'ไทย', emoji:'🥭' },
+    ];
+
+    const searchInput = document.getElementById('search-input');
+    const searchResults = document.getElementById('search-results');
+
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      if (!q) { searchResults.innerHTML = ''; return; }
+      const hits = menuData.filter(m =>
+        m.name.toLowerCase().includes(q) || m.type.toLowerCase().includes(q)
+      );
+      if (hits.length === 0) {
+        searchResults.innerHTML = '<span>ไม่พบเมนูที่ค้นหา ลองคำอื่นดูนะ 😊</span>';
+      } else {
+        searchResults.innerHTML = 'พบ ' + hits.length + ' รายการ: ' +
+          hits.map(m => '<strong>' + m.emoji + ' ' + m.name + '</strong>').join(', ');
+      }
+    });
+
+    function doSearch() {
+      searchInput.dispatchEvent(new Event('input'));
+    }
+
+    // --- modal (Plus One) ---
+    function openModal(id, emoji, name, desc, rating, origin, time) {
+      document.getElementById('m-emoji').textContent   = emoji;
+      document.getElementById('m-name').textContent    = name;
+      document.getElementById('m-desc').textContent    = desc;
+      document.getElementById('m-rating').textContent  = rating;
+      document.getElementById('m-origin').textContent  = origin;
+      document.getElementById('m-time').textContent    = time;
+      document.getElementById('modal-overlay').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function closeModalOutside(e) {
+      if (e.target === document.getElementById('modal-overlay')) closeModal();
+    }
+
+    // --- form submit feedback ---
+    function submitForm() {
+      alert('✅ ขอบคุณสำหรับรีวิวของคุณ! เราจะนำไปพิจารณาเร็วๆ นี้ 🍽️');
+    }
+
+    // close modal with Escape key
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+  </script>
+</body>
+</html>
